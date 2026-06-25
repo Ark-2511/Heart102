@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+}
+
+.hint {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  color: rgba(255, 235, 240, 0.9);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  z-index: 2;
+  text-shadow: 0 0 20px rgba(255, 80, 90, 0.35);
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Glowing Heart Particle Animation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div class="hint">Red energy heart • Canvas particle glow • Responsive fullscreen</div>
+  <script src="script.js"></script>
+</body>
+</html>
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(7, 0, 10, 0.16)';
+      ctx.fillRect(0, 0, width, height);
+
+      const backgroundGradient = ctx.createRadialGradient(centerX, centerY, scale * 10, centerX, centerY, Math.max(width, height) * 0.7);
+      backgroundGradient.addColorStop(0, 'rgba(255, 145, 170, 0.04)');
+      backgroundGradient.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
+      backgroundGradient.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = backgroundGradient;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.globalCompositeOperation = 'lighter';
+      const distanceScale = 1 / Math.max(width, height);
+
+      for (let i = 0, len = dust.length; i < len; i += 1) {
+        const dot = dust[i];
+        dot.x += dot.vx;
+        dot.y += dot.vy;
+        dot.phase += dot.speed * 0.01;
+        const alpha = dot.alpha * (0.6 + Math.sin(dot.phase) * 0.35);
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(255,255,255,0.75)';
+        ctx.fillStyle = `rgba(255,246,235,${Math.max(0.02, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, dot.size * (0.6 + alpha), 0, TWO_PI);
+        ctx.fill();
+      }
+
+      for (let i = 0, len = particles.length; i < len; i += 1) {
+        const pt = particles[i];
+        const targetX = centerX + pt.baseX * scale * beatScale * (1 + pt.radialOffset * 0.08);
+        const targetY = centerY - pt.baseY * scale * beatScale * (1 + pt.radialOffset * 0.06);
+        pt.vx += (targetX - pt.x) * 0.075;
+        pt.vy += (targetY - pt.y) * 0.075;
+
+        const pulseX = (pt.baseX * 0.012 + 0.03) * beat * pt.depth;
+        const pulseY = (pt.baseY * 0.010 + 0.03) * beat * pt.depth;
+        pt.vx += pulseX * (Math.random() - 0.5);
+        pt.vy += pulseY * (Math.random() - 0.5);
+        pt.vx += (Math.random() - 0.5) * 0.12 * pt.drift;
+        pt.vy += (Math.random() - 0.5) * 0.12 * pt.drift;
+
+        pt.vx *= 0.86;
+        pt.vy *= 0.86;
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+
+        const dist = Math.sqrt(pt.baseX * pt.baseX + pt.baseY * pt.baseY) * distanceScale * 24;
+        const softPulse = Math.max(0, 1 - dist * 0.45) * 0.7;
+        const particleAlpha = Math.min(1, pt.alpha + beat * 0.18 + softPulse * 0.25);
+        const brightness = pt.brightness + softPulse * 0.35;
+        const glow = 10 + pt.depth * 18 * glowStrength;
+
+        ctx.shadowBlur = glow;
+        ctx.shadowColor = `hsla(${pt.hue}, 100%, 82%, ${Math.min(0.9, particleAlpha)})`;
+        ctx.fillStyle = `hsla(${pt.hue}, 100%, ${45 + brightness * 25}%, ${Math.min(0.95, particleAlpha)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * (0.92 + pt.depth * 0.18), 0, TWO_PI);
+        ctx.fill();
+      }
+
+      for (let i = 0, len = sparkles.length; i < len; i += 1) {
+        const s = sparkles[i];
+        const targetX = centerX + s.baseX * scale * (1.02 + beat * 0.03);
+        const targetY = centerY - s.baseY * scale * (1.02 + beat * 0.02);
+        s.vx += (targetX - s.x) * 0.03;
+        s.vy += (targetY - s.y) * 0.03;
+        s.vx += (Math.random() - 0.5) * 0.12;
+        s.vy += (Math.random() - 0.5) * 0.12;
+        s.vx *= 0.92;
+        s.vy *= 0.92;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += 0.05;
+
+        const alpha = s.alpha * (0.55 + Math.sin(s.phase * 1.5) * 0.25 + beat * 0.16);
+        const size = s.size * (0.85 + Math.sin(s.phase) * 0.15);
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = `hsla(${s.hue}, 100%, 88%, ${Math.min(0.7, alpha)})`;
+        ctx.fillStyle = `hsla(${s.hue}, 100%, 84%, ${Math.min(0.72, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, size, 0, TWO_PI);
+        ctx.fill();
+
+        if (Math.random() < 0.002) {
+          ctx.shadowBlur = 26;
+          ctx.fillStyle = `hsla(${s.hue}, 100%, 96%, ${Math.min(0.55, alpha + 0.2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, size * 1.7, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      const vignette = ctx.createRadialGradient(centerX, centerY, scale * 18, centerX, centerY, Math.max(width, height) * 0.72);
+      vignette.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+      vignette.addColorStop(0.7, 'rgba(0, 0, 0, 0.15)');
+      vignette.addColorStop(1.0, 'rgba(0, 0, 0, 0.55)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
